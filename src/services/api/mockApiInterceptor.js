@@ -52,7 +52,7 @@ export async function handleMockRequest(config) {
 
   let users = getStore('users', INITIAL_MOCK_USERS);
   let vehicles = getStore('vehicles', INITIAL_MOCK_VEHICLES);
-  let services = getStore('services', INITIAL_MOCK_SERVICES);
+  let services = getStore('services_v2', INITIAL_MOCK_SERVICES);
   let providers = getStore('providers', INITIAL_MOCK_PROVIDERS);
   let requests = getStore('requests', INITIAL_MOCK_REQUESTS);
   let notifications = getStore('notifications', INITIAL_MOCK_NOTIFICATIONS);
@@ -249,6 +249,7 @@ export async function handleMockRequest(config) {
     const matchedProvider = providers.find(p => p.id === body.provider_id) || providers[0];
 
     const newRequest = {
+      parts_offered: matchedService.parts || [],
       id: Date.now(),
       request_number: 'RM-2026-' + Math.floor(1000 + Math.random() * 9000),
       user: 1,
@@ -331,7 +332,8 @@ export async function handleMockRequest(config) {
     if (req) {
       req.status = 'COMPLETED';
       req.completed_at = new Date().toISOString();
-      if (body.amount) req.amount = body.amount;
+      req.parts_used = (req.parts_offered || []).filter(p => (body.parts || []).includes(p.id));
+      req.amount = req.parts_used.reduce((sum, p) => sum + Number(p.price), Number(req.amount));
       setStore('requests', requests);
       return { status: 200, data: req };
     }

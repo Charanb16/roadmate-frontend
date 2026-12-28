@@ -4,7 +4,7 @@ import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
 import { Locate, MapPin, ArrowRight, ArrowLeft } from 'lucide-react';
 
-export function Step4Location({ location, onLocationChange, onNext, onBack, isSubmitting }) {
+export function Step4Location({ location, onLocationChange, onNext, onBack, isSubmitting, problem }) {
   const [landmark, setLandmark] = useState(location.address || '');
 
   const [geoError, setGeoError] = useState('');
@@ -87,7 +87,7 @@ export function Step4Location({ location, onLocationChange, onNext, onBack, isSu
           </div>
 
           <div className="pt-2 text-xs text-slate-400 leading-relaxed">
-            The nearest free mechanic within <b>8 km</b> gets your request. The final price depends on the repair.
+            The nearest free mechanic within <b>8 km</b> gets your request. {problem && <>Fixed price: <b>₹{problem.price}</b>. Parts are extra only if fitted, at the listed prices.</>}
           </div>
         </div>
       </div>

@@ -36,13 +36,13 @@ export function ProviderActiveJobPage() {
     }
   };
 
-  const handleComplete = async (jobId, amount) => {
+  const handleComplete = async (jobId, parts) => {
     try {
-      await assistanceService.completeRequest(jobId, { amount });
+      await assistanceService.completeRequest(jobId, { parts });
       showToast('Service marked as completed.', 'success');
       setActiveJob(null);
     } catch (e) {
-      showToast('Not completed. Check the amount and try again.', 'error');
+      showToast('Not completed. Please try again.', 'error');
     }
   };
 

@@ -69,7 +69,7 @@ export function GetAssistancePage() {
         vehicle_make: selectedVehicle?.make,
         vehicle_model: selectedVehicle?.model,
         registration_number: selectedVehicle?.registration_number,
-        service: selectedProblem?.id === 'battery' ? 2 : selectedProblem?.id === 'tyre' ? 1 : 3,
+        service: selectedProblem?.id,
         description: description || `Roadside assistance for ${selectedProblem?.title}`,
         latitude: location.latitude,
         longitude: location.longitude,
@@ -126,6 +126,7 @@ export function GetAssistancePage() {
           onLocationChange={setLocation}
           onNext={handleConfirmRequest}
           isSubmitting={isSubmitting}
+          problem={selectedProblem}
           onBack={() => setStep(3)}
         />
       )}

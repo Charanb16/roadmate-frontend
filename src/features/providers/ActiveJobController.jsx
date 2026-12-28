@@ -23,7 +23,7 @@ export function ActiveJobController({
   isLoading
 }) {
   const [completeModalOpen, setCompleteModalOpen] = useState(false);
-  const [finalAmount, setFinalAmount] = useState(job?.amount || 450);
+  const [partIds, setPartIds] = useState([]);
 
   if (!job) return null;
 
@@ -94,7 +94,7 @@ export function ActiveJobController({
             <p className="font-mono text-safety-400">{formatRegNumber(job.vehicle_details?.registration_number)}</p>
           </div>
           <div>
-            <span className="text-slate-400 block mb-0.5">Callout Fee:</span>
+            <span className="text-slate-400 block mb-0.5">Fixed Price:</span>
             <span className="text-sm font-bold text-emerald-400">{formatINR(job.amount)}</span>
           </div>
         </div>
@@ -138,11 +138,19 @@ export function ActiveJobController({
         </div>
 
         {action?.isComplete && (
-          <label className="text-xs text-slate-300">
-            Final price (₹), agreed with customer
-            <input type="number" min="1" value={finalAmount} onChange={(e) => setFinalAmount(e.target.value)}
-              className="block w-32 mt-1 rounded-lg bg-road-950 border border-slate-700 px-3 py-2 text-slate-100" />
-          </label>
+          <div className="text-xs text-slate-300 space-y-1">
+            {(job.parts_offered || []).map((part) => (
+              <label key={part.id} className="flex items-center gap-2">
+                <input type="checkbox" checked={partIds.includes(part.id)}
+                  onChange={(e) => setPartIds(e.target.checked ? [...partIds, part.id] : partIds.filter((id) => id !== part.id))} />
+                {part.name} ({formatINR(Number(part.price))})
+              </label>
+            ))}
+            <p className="font-bold text-emerald-400">
+              To collect: {formatINR((job.parts_offered || []).filter((p) => partIds.includes(p.id))
+                .reduce((sum, p) => sum + Number(p.price), Number(job.amount)))}
+            </p>
+          </div>
         )}
 
         {action && (
@@ -153,7 +161,7 @@ export function ActiveJobController({
             isLoading={isLoading}
             onClick={() => {
               if (action.isComplete) {
-                onCompleteJob(job.id, finalAmount);
+                onCompleteJob(job.id, partIds);
               } else {
                 onUpdateStatus(action.nextStatus);
               }

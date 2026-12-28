@@ -89,16 +89,16 @@ export const INITIAL_MOCK_VEHICLES = [
 ];
 
 export const INITIAL_MOCK_SERVICES = [
-  { id: 1, name: 'Flat Tyre / Puncture Repair', category: 'Tyre', base_price: 350, estimated_duration_mins: 25 },
-  { id: 2, name: 'Battery Jumpstart & Health Test', category: 'Battery', base_price: 400, estimated_duration_mins: 20 },
-  { id: 3, name: "Vehicle Won't Start Diagnostic", category: "Won't Start", base_price: 500, estimated_duration_mins: 40 },
-  { id: 4, name: 'Engine Trouble OBD Diagnostic', category: 'Engine', base_price: 650, estimated_duration_mins: 45 },
-  { id: 5, name: 'Overheating & Coolant Top-up', category: 'Overheating', base_price: 550, estimated_duration_mins: 35 },
-  { id: 6, name: 'Emergency Fuel Delivery (5L)', category: 'Fuel', base_price: 450, estimated_duration_mins: 30 },
-  { id: 7, name: 'Electrical & Fuse Diagnostics', category: 'Electrical', base_price: 450, estimated_duration_mins: 30 },
-  { id: 8, name: 'EV Urgent Mobile Boost & Reset', category: 'EV', base_price: 600, estimated_duration_mins: 35 },
-  { id: 9, name: 'Hydraulic Flatbed Towing (0-15 km)', category: 'Towing', base_price: 1200, estimated_duration_mins: 60 },
-  { id: 10, name: 'General Roadside Breakdown Inspection', category: 'Other', base_price: 500, estimated_duration_mins: 45 }
+  {"id": 1, "name": "Puncture Repair", "category": "Tyre", "base_price": 150, "estimated_duration_mins": 25, "parts": [{"id": 1, "name": "New tube", "price": 300}, {"id": 2, "name": "Valve replacement", "price": 50}]},
+  {"id": 2, "name": "Battery Jumpstart", "category": "Battery", "base_price": 200, "estimated_duration_mins": 20, "parts": [{"id": 3, "name": "New two-wheeler battery", "price": 1400}]},
+  {"id": 3, "name": "Won't Start Check", "category": "Won't Start", "base_price": 250, "estimated_duration_mins": 40, "parts": [{"id": 4, "name": "Spark plug", "price": 150}, {"id": 5, "name": "Fuse", "price": 50}]},
+  {"id": 4, "name": "Engine Check", "category": "Engine", "base_price": 350, "estimated_duration_mins": 45, "parts": [{"id": 6, "name": "Spark plug", "price": 150}, {"id": 7, "name": "Engine oil 1L", "price": 450}]},
+  {"id": 5, "name": "Overheating Check", "category": "Overheating", "base_price": 300, "estimated_duration_mins": 35, "parts": [{"id": 8, "name": "Engine oil 1L", "price": 450}]},
+  {"id": 6, "name": "Fuel Delivery", "category": "Fuel", "base_price": 150, "estimated_duration_mins": 30, "parts": [{"id": 9, "name": "Petrol 1L", "price": 120}]},
+  {"id": 7, "name": "Electrical Fault", "category": "Electrical", "base_price": 250, "estimated_duration_mins": 30, "parts": [{"id": 10, "name": "Fuse", "price": 50}, {"id": 11, "name": "Bulb", "price": 100}]},
+  {"id": 8, "name": "EV Scooter Check", "category": "EV", "base_price": 300, "estimated_duration_mins": 35, "parts": []},
+  {"id": 9, "name": "Towing up to 8 km", "category": "Towing", "base_price": 500, "estimated_duration_mins": 60, "parts": []},
+  {"id": 10, "name": "General Inspection", "category": "Other", "base_price": 200, "estimated_duration_mins": 45, "parts": []}
 ];
 
 export const INITIAL_MOCK_PROVIDERS = [
