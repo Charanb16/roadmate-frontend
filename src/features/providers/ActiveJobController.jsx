@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { LiveTrackingMap } from '../../components/map/LiveTrackingMap';
+import { DEMO_MODE } from '../../services/api/client';
 import { formatINR, formatRegNumber } from '../../utils/formatters';
 import {
   Navigation,
@@ -83,7 +84,7 @@ export function ActiveJobController({
           <div>
             <span className="text-slate-400 block mb-0.5">Customer & Phone:</span>
             <span className="text-sm font-bold text-slate-100">{job.user_name}</span>
-            <p className="text-slate-400">{job.user_phone || '+91 98480 22338'}</p>
+            <p className="text-slate-400">{job.user_phone || 'No phone on file'}</p>
           </div>
           <div>
             <span className="text-slate-400 block mb-0.5">Vehicle:</span>
@@ -100,7 +101,7 @@ export function ActiveJobController({
       </Card>
 
       {/* Map & Turn-by-Turn GPS HUD */}
-      <LiveTrackingMap
+      {DEMO_MODE ? <LiveTrackingMap
         commuterLocation={{ lat: job.latitude, lng: job.longitude }}
         specialistLocation={{ lat: 17.7215, lng: 83.2985 }}
         status={job.status}
@@ -108,7 +109,12 @@ export function ActiveJobController({
         distanceKm={3.8}
         providerName="You (Specialist)"
         className="h-80 w-full rounded-2xl overflow-hidden shadow-2xl"
-      />
+      /> : (
+        <a className="block text-sm font-bold text-cyan-400 underline" target="_blank" rel="noreferrer"
+          href={`https://www.google.com/maps/dir/?api=1&destination=${job.latitude},${job.longitude}`}>
+          Get directions to the customer
+        </a>
+      )}
 
       {/* Provider Action Progression Controls */}
       <Card variant="glass" className="p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -116,7 +122,7 @@ export function ActiveJobController({
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => alert(`Dialing customer ${job.user_name} at ${job.user_phone || '+91 98480 22338'}`)}
+            onClick={() => { window.location.href = `tel:${job.user_phone}`; }}
             leftIcon={<Phone className="w-4 h-4" />}
           >
             Call Customer
@@ -124,12 +130,20 @@ export function ActiveJobController({
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => alert('Sending SMS: "Specialist is approaching your vehicle location."')}
+            onClick={() => { window.location.href = `sms:${job.user_phone}`; }}
             leftIcon={<MessageSquare className="w-4 h-4" />}
           >
             SMS
           </Button>
         </div>
+
+        {action?.isComplete && (
+          <label className="text-xs text-slate-300">
+            Final price (₹), agreed with customer
+            <input type="number" min="1" value={finalAmount} onChange={(e) => setFinalAmount(e.target.value)}
+              className="block w-32 mt-1 rounded-lg bg-road-950 border border-slate-700 px-3 py-2 text-slate-100" />
+          </label>
+        )}
 
         {action && (
           <Button

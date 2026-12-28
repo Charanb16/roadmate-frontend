@@ -34,8 +34,7 @@ export function ActiveAssistancePage() {
       showToast('Thank you for rating your roadside experience!', 'success');
       setIsReviewOpen(false);
     } catch (e) {
-      showToast('Review submitted', 'success');
-      setIsReviewOpen(false);
+      showToast('Review not saved. You can review once the job is completed.', 'error');
     } finally {
       setIsSubmittingReview(false);
     }

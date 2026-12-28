@@ -11,8 +11,13 @@ export const providerService = {
     return response.data;
   },
 
-  async updateAvailability(status) {
-    const response = await apiClient.patch('/providers/availability/', { status });
+  async getAvailability() {
+    const response = await apiClient.get('/providers/availability/');
+    return response.data;
+  },
+
+  async updateAvailability(status, coords = {}) {
+    const response = await apiClient.patch('/providers/availability/', { status, ...coords });
     return response.data;
   }
 };

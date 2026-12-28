@@ -1,10 +1,12 @@
 import React from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import { getApiMode } from '../../services/api/client';
+import { getApiMode, DEMO_MODE } from '../../services/api/client';
 
 export function ApiModeToggle() {
   const { role, switchDemoRole } = useAuth();
   const mode = getApiMode();
+
+  if (!DEMO_MODE) return null;
 
   return (
     <div className="hidden lg:flex items-center gap-2 text-xs bg-road-900/90 border border-slate-800/90 rounded-xl px-3 py-1.5 backdrop-blur-md">

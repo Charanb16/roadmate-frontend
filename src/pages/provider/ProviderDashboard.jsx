@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { providerService } from '../../services/api/providerService';
 import { assistanceService } from '../../services/api/assistanceService';
@@ -7,7 +7,6 @@ import { useNotification } from '../../context/NotificationContext';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { AvailabilityToggle } from '../../features/providers/AvailabilityToggle';
-import { IncomingJobAlert } from '../../features/providers/IncomingJobAlert';
 import { Rating } from '../../components/common/Rating';
 import { formatINR } from '../../utils/formatters';
 import {
@@ -23,11 +22,9 @@ import {
 export function ProviderDashboard() {
   const { user } = useAuth();
   const { showToast } = useNotification();
-  const navigate = useNavigate();
 
-  const [availability, setAvailability] = useState('AVAILABLE');
+  const [availability, setAvailability] = useState('OFFLINE');
   const [activeJob, setActiveJob] = useState(null);
-  const [incomingRequest, setIncomingRequest] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -37,10 +34,9 @@ export function ProviderDashboard() {
         const active = requests.find(r => r.status === 'ACCEPTED' || r.status === 'TRAVELLING' || r.status === 'ARRIVED' || r.status === 'IN_SERVICE');
         setActiveJob(active || null);
 
-        if (!active && requests.length > 0) {
-          // Set simulated incoming request
-          setIncomingRequest(requests[0]);
-        }
+        const me = await providerService.getAvailability();
+        if (me?.status) setAvailability(me.status);
+        if (me?.verification === 'PENDING') showToast('Your account is waiting for admin approval.', 'info');
       } catch (e) {
         console.warn(e);
       } finally {
@@ -51,22 +47,18 @@ export function ProviderDashboard() {
   }, []);
 
   const handleAvailabilityChange = async (newStatus) => {
-    setAvailability(newStatus);
     try {
-      await providerService.updateAvailability(newStatus);
+      let coords = {};
+      if (newStatus === 'AVAILABLE') {
+        const position = await new Promise((resolve, reject) =>
+          navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 8000 }));
+        coords = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+      }
+      await providerService.updateAvailability(newStatus, coords);
+      setAvailability(newStatus);
       showToast(`Dispatch status updated to ${newStatus}`, 'info');
     } catch (e) {
-      showToast('Status updated locally.', 'info');
-    }
-  };
-
-  const handleAcceptJob = async (reqId) => {
-    try {
-      await assistanceService.updateRequest(reqId, { status: 'ACCEPTED' });
-      showToast('Job Accepted! Navigating to Active Dispatch Controller...', 'success');
-      navigate('/provider/active');
-    } catch (e) {
-      navigate('/provider/active');
+      showToast('Status not changed. Allow location access and try again.', 'error');
     }
   };
 
@@ -126,12 +118,6 @@ export function ProviderDashboard() {
             </Button>
           </Link>
         </Card>
-      ) : incomingRequest && availability === 'AVAILABLE' ? (
-        <IncomingJobAlert
-          request={incomingRequest}
-          onAccept={handleAcceptJob}
-          onDecline={() => setIncomingRequest(null)}
-        />
       ) : null}
     </div>
   );

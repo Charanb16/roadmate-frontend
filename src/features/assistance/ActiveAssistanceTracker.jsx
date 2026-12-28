@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { LiveTrackingMap } from '../../components/map/LiveTrackingMap';
+import { DEMO_MODE } from '../../services/api/client';
 import { TimelineTracker } from './TimelineTracker';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
@@ -30,7 +31,6 @@ export function ActiveAssistanceTracker({
   onOpenReview
 }) {
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
-  const [isContacting, setIsContacting] = useState(false);
 
   if (!request) return null;
 
@@ -82,7 +82,7 @@ export function ActiveAssistanceTracker({
       {/* Map & Live Tracking Surface */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <LiveTrackingMap
+          {DEMO_MODE ? <LiveTrackingMap
             commuterLocation={{ lat: request.latitude, lng: request.longitude }}
             specialistLocation={specialistLocation}
             status={request.status}
@@ -90,12 +90,18 @@ export function ActiveAssistanceTracker({
             distanceKm={travelDistanceKm}
             providerName={request.provider_name || 'Rajesh Kumar'}
             className="h-[380px] w-full rounded-2xl overflow-hidden shadow-2xl"
-          />
+          /> : (
+            <Card variant="default" className="p-6 text-sm text-slate-300">
+              {request.status === 'SEARCHING'
+                ? 'Looking for a free mechanic within 8 km. Keep this page open.'
+                : 'Live map tracking is not available yet. Call your mechanic for an arrival time.'}
+            </Card>
+          )}
         </div>
 
         {/* Assigned Specialist & Vehicle Details */}
         <div className="space-y-4">
-          <Card variant="amber" className="p-5 space-y-4">
+          {(DEMO_MODE || request.provider) && <Card variant="amber" className="p-5 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-300">Assigned Specialist</span>
               <span className="text-xs font-mono font-bold text-emerald-400">VERIFIED ✓</span>
@@ -112,38 +118,17 @@ export function ActiveAssistanceTracker({
                 <p className="text-xs text-slate-400 truncate">{request.provider_vehicle || 'Mahindra Bolero Mobile Van'}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <Rating value={request.provider_rating || 4.9} readonly size="sm" />
-                  <span className="text-xs font-bold text-slate-300">4.9 ★</span>
+                  
                 </div>
               </div>
             </div>
 
-            {/* Direct Contact Buttons */}
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => {
-                  setIsContacting(true);
-                  setTimeout(() => {
-                    alert(`Simulated Call Connected to specialist ${request.provider_name || 'Rajesh Kumar'} (+91 98765 43210)`);
-                    setIsContacting(false);
-                  }, 400);
-                }}
-                isLoading={isContacting}
-                leftIcon={<Phone className="w-4 h-4" />}
-              >
-                Call Specialist
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => alert('Direct messaging simulation: "Specialist is 4 km away navigating towards your vehicle."')}
-                leftIcon={<MessageSquare className="w-4 h-4" />}
-              >
-                Message
-              </Button>
-            </div>
-          </Card>
+            {request.provider_phone && (
+              <a href={`tel:${request.provider_phone}`} className="flex items-center justify-center gap-2 pt-2 text-sm font-bold text-cyan-400">
+                <Phone className="w-4 h-4" /> Call {request.provider_phone}
+              </a>
+            )}
+          </Card>}
 
           {/* Vehicle Stranded Card */}
           <Card variant="default" className="p-4 space-y-2">

@@ -1,3 +1,4 @@
+import { DEMO_MODE } from '../services/api/client';
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -30,6 +31,7 @@ export function LandingPage() {
   const navigate = useNavigate();
 
   const handleQuickRole = (r) => {
+    if (!DEMO_MODE) { navigate('/register'); return; }
     switchDemoRole(r);
     if (r === 'ADMIN') navigate('/admin');
     else if (r === 'PROVIDER') navigate('/provider');

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { vehicleService } from '../../services/api/vehicleService';
-import { providerService } from '../../services/api/providerService';
 import { assistanceService } from '../../services/api/assistanceService';
 import { useActiveJob } from '../../context/ActiveJobContext';
 import { useNotification } from '../../context/NotificationContext';
@@ -9,8 +8,6 @@ import { Step1Vehicle } from '../../features/assistance/Step1Vehicle';
 import { Step2Problem } from '../../features/assistance/Step2Problem';
 import { Step3Describe } from '../../features/assistance/Step3Describe';
 import { Step4Location } from '../../features/assistance/Step4Location';
-import { Step5Searching } from '../../features/assistance/Step5Searching';
-import { Step6ProviderFound } from '../../features/assistance/Step6ProviderFound';
 import { VehicleFormModal } from '../../features/vehicles/VehicleFormModal';
 import { LoadingState } from '../../components/common/LoadingState';
 
@@ -25,13 +22,12 @@ export function GetAssistancePage() {
   const [selectedProblem, setSelectedProblem] = useState(null);
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState({
-    latitude: 17.6868,
-    longitude: 83.2185,
-    address: 'NH-16 Highway Corridor, Anandapuram Toll Plaza, Visakhapatnam',
-    accuracy: 10
+    latitude: 17.4483,
+    longitude: 78.3915,
+    address: '',
+    accuracy: null,
+    confirmed: false
   });
-  const [matchedProvider, setMatchedProvider] = useState(null);
-
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
@@ -65,21 +61,6 @@ export function GetAssistancePage() {
     }
   };
 
-  const handleStartSearching = () => {
-    setStep(5);
-  };
-
-  const handleSearchFinished = async () => {
-    try {
-      const providers = await providerService.getProviders();
-      const p = (Array.isArray(providers) && providers.length > 0) ? providers[0] : null;
-      setMatchedProvider(p);
-      setStep(6);
-    } catch (e) {
-      setStep(6);
-    }
-  };
-
   const handleConfirmRequest = async () => {
     setIsSubmitting(true);
     try {
@@ -92,13 +73,12 @@ export function GetAssistancePage() {
         description: description || `Roadside assistance for ${selectedProblem?.title}`,
         latitude: location.latitude,
         longitude: location.longitude,
-        address: location.address,
-        provider_id: matchedProvider?.id || 2
+        address: location.address || 'Pinned location'
       };
 
       const res = await assistanceService.createRequest(payload);
       startNewRequest(res);
-      showToast('Assistance request created! Specialist dispatched.', 'success');
+      showToast(res.status === 'SEARCHING' ? 'Request sent. Looking for a mechanic within 8 km.' : 'Mechanic assigned.', 'success');
       navigate('/commuter/active');
     } catch (e) {
       showToast('Request creation error. Please try again.', 'error');
@@ -144,21 +124,9 @@ export function GetAssistancePage() {
         <Step4Location
           location={location}
           onLocationChange={setLocation}
-          onNext={handleStartSearching}
+          onNext={handleConfirmRequest}
+          isSubmitting={isSubmitting}
           onBack={() => setStep(3)}
-        />
-      )}
-
-      {step === 5 && (
-        <Step5Searching onFound={handleSearchFinished} />
-      )}
-
-      {step === 6 && (
-        <Step6ProviderFound
-          provider={matchedProvider}
-          problemData={selectedProblem}
-          onRequestAssistance={handleConfirmRequest}
-          isLoading={isSubmitting}
         />
       )}
 

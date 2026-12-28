@@ -2,7 +2,9 @@ import axios from 'axios';
 import { handleMockRequest } from './mockApiInterceptor';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-const ENABLE_MOCK_FALLBACK = import.meta.env.VITE_ENABLE_MOCK_FALLBACK !== 'false';
+// Demo data is opt-in, so a broken backend shows as an error instead of fake success.
+export const DEMO_MODE = import.meta.env.VITE_ENABLE_MOCK_FALLBACK === 'true';
+const ENABLE_MOCK_FALLBACK = DEMO_MODE;
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,

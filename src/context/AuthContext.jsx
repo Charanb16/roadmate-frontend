@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import { authService } from '../services/api/authService';
+import { DEMO_MODE } from '../services/api/client';
 import { INITIAL_MOCK_USERS } from '../constants/mockData';
 
 export const AuthContext = createContext(null);
@@ -31,11 +32,15 @@ export function AuthProvider({ children }) {
           }
         } catch (err) {
           console.warn('Session verification failed, keeping cached or resetting', err);
-          if (storedUser) {
-            setUser(JSON.parse(storedUser));
+          if (!DEMO_MODE) {
+            localStorage.removeItem('roadmate_token');
+            localStorage.removeItem('roadmate_refresh_token');
+            localStorage.removeItem('roadmate_user');
+            setToken(null);
+            setUser(null);
           }
         }
-      } else {
+      } else if (DEMO_MODE) {
         // Default seed to Commuter for frictionless portfolio demo exploration
         const defaultUser = INITIAL_MOCK_USERS[0];
         setUser(defaultUser);
@@ -92,10 +97,12 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('roadmate_token');
     localStorage.removeItem('roadmate_refresh_token');
     localStorage.removeItem('roadmate_user');
+    localStorage.removeItem('roadmate_active_request');
   };
 
   // Demo Switcher: Instantly switch between Commuter, Provider, and Admin roles
   const switchDemoRole = useCallback((roleName) => {
+    if (!DEMO_MODE) return null;
     const targetUser = INITIAL_MOCK_USERS.find(u => u.role === roleName) || INITIAL_MOCK_USERS[0];
     setUser(targetUser);
     const mockToken = `mock_jwt_access_token_${targetUser.id}_${Date.now()}`;

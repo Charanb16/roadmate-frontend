@@ -4,14 +4,29 @@ import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
 import { Locate, MapPin, ArrowRight, ArrowLeft } from 'lucide-react';
 
-export function Step4Location({ location, onLocationChange, onNext, onBack }) {
+export function Step4Location({ location, onLocationChange, onNext, onBack, isSubmitting }) {
   const [landmark, setLandmark] = useState(location.address || '');
+
+  const [geoError, setGeoError] = useState('');
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) return setGeoError('Location is not available. Tap the map instead.');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setGeoError('');
+        onLocationChange({ ...location, latitude: coords.latitude, longitude: coords.longitude, accuracy: Math.round(coords.accuracy), confirmed: true });
+      },
+      () => setGeoError('Could not get your location. Tap the map instead.'),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
 
   const handleMapPin = (lat, lng) => {
     onLocationChange({
       ...location,
       latitude: lat,
       longitude: lng,
+      confirmed: true,
       address: `GPS Pin (${lat.toFixed(4)}, ${lng.toFixed(4)})`
     });
   };
@@ -39,6 +54,11 @@ export function Step4Location({ location, onLocationChange, onNext, onBack }) {
               <span>Location Telemetry</span>
             </h4>
 
+            <Button variant="secondary" size="sm" onClick={useMyLocation} leftIcon={<Locate className="w-4 h-4" />}>
+              Use my location
+            </Button>
+            {geoError && <p className="text-xs text-amber-400">{geoError}</p>}
+
             <Input
               label="Highway Landmark / Street Address"
               placeholder="e.g. NH-16 Anandapuram Toll KM 42"
@@ -61,13 +81,13 @@ export function Step4Location({ location, onLocationChange, onNext, onBack }) {
               </div>
               <div className="flex justify-between">
                 <span>GPS Accuracy:</span>
-                <span className="text-emerald-400 font-semibold">±{location.accuracy || 10} meters</span>
+                <span className="text-emerald-400 font-semibold">{location.accuracy ? `±${location.accuracy} meters` : 'not measured'}</span>
               </div>
             </div>
           </div>
 
           <div className="pt-2 text-xs text-slate-400 leading-relaxed">
-            Specialists within a <b>35 km coverage radius</b> will receive your breakdown signal.
+            The nearest free mechanic within <b>8 km</b> gets your request. The final price depends on the repair.
           </div>
         </div>
       </div>
@@ -80,9 +100,11 @@ export function Step4Location({ location, onLocationChange, onNext, onBack }) {
           variant="primary"
           size="lg"
           onClick={onNext}
+          disabled={!location.confirmed}
+          isLoading={isSubmitting}
           rightIcon={<ArrowRight className="w-4 h-4" />}
         >
-          Find Available Specialists
+          Request Assistance
         </Button>
       </div>
     </div>

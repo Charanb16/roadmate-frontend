@@ -15,7 +15,7 @@ export function ProviderActiveJobPage() {
       try {
         const requests = await assistanceService.getRequests();
         const active = requests.find(r => ['ACCEPTED', 'TRAVELLING', 'ARRIVED', 'IN_SERVICE'].includes(r.status));
-        setActiveJob(active || requests[0] || null);
+        setActiveJob(active || null);
       } catch (e) {
         console.warn(e);
       } finally {
@@ -32,19 +32,17 @@ export function ProviderActiveJobPage() {
       setActiveJob(updated);
       showToast(`Status updated to ${nextStatus}`, 'success');
     } catch (e) {
-      setActiveJob(prev => ({ ...prev, status: nextStatus }));
-      showToast(`Status updated to ${nextStatus}`, 'success');
+      showToast('Status not saved. Check your connection and try again.', 'error');
     }
   };
 
   const handleComplete = async (jobId, amount) => {
     try {
       await assistanceService.completeRequest(jobId, { amount });
-      showToast('Service marked as completed. Earnings credited.', 'success');
+      showToast('Service marked as completed.', 'success');
       setActiveJob(null);
     } catch (e) {
-      showToast('Job completed.', 'success');
-      setActiveJob(null);
+      showToast('Not completed. Check the amount and try again.', 'error');
     }
   };
 

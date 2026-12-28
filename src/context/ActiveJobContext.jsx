@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import { assistanceService } from '../services/api/assistanceService';
+import { DEMO_MODE } from '../services/api/client';
 import { INITIAL_MOCK_REQUESTS } from '../constants/mockData';
 import { useNotification } from './NotificationContext';
 
@@ -37,9 +38,22 @@ export function ActiveJobProvider({ children }) {
     }
   }, [activeRequest]);
 
+  // Live mode: the server is the source of truth, so poll it.
+  useEffect(() => {
+    if (DEMO_MODE || !activeRequest?.id || ['COMPLETED', 'CANCELLED'].includes(activeRequest.status)) return;
+    const timer = setInterval(async () => {
+      try {
+        setActiveRequest(await assistanceService.getRequest(activeRequest.id));
+      } catch (e) {
+        if (e.response?.status === 404) setActiveRequest(null);
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [activeRequest?.id, activeRequest?.status]);
+
   // Simulated GPS Movement & Step Progression Loop
   useEffect(() => {
-    if (!activeRequest || activeRequest.status === 'COMPLETED' || activeRequest.status === 'CANCELLED') {
+    if (!DEMO_MODE || !activeRequest || activeRequest.status === 'COMPLETED' || activeRequest.status === 'CANCELLED') {
       return;
     }
 
@@ -96,7 +110,10 @@ export function ActiveJobProvider({ children }) {
     if (!activeRequest) return;
     try {
       await assistanceService.cancelRequest(activeRequest.id, reason);
-    } catch (e) {}
+    } catch (e) {
+      showToast('Could not cancel. Please try again.', 'error');
+      return;
+    }
     setActiveRequest(null);
     showToast('Assistance request cancelled', 'info');
   }, [activeRequest, showToast]);

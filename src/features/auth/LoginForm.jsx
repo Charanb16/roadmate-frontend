@@ -1,3 +1,4 @@
+import { DEMO_MODE } from '../../services/api/client';
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
@@ -12,8 +13,8 @@ export function LoginForm() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    email: 'charan@example.com',
-    password: 'password123'
+    email: DEMO_MODE ? 'charan@example.com' : '',
+    password: DEMO_MODE ? 'password123' : ''
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -81,7 +82,7 @@ export function LoginForm() {
         </Button>
       </form>
 
-      {/* Quick Role Fillers for Demonstrators */}
+      {DEMO_MODE && (
       <div className="pt-4 border-t border-slate-800">
         <p className="text-xs text-slate-400 text-center mb-3 font-medium">Quick Demo Sign-In (1-Click):</p>
         <div className="grid grid-cols-3 gap-2">
@@ -108,6 +109,7 @@ export function LoginForm() {
           </button>
         </div>
       </div>
+      )}
     </div>
   );
 }
