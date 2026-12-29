@@ -6,6 +6,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { Skeleton } from '../../components/common/Skeleton';
 import { Drawer } from '../../components/common/Drawer';
 import { StatusIndicator } from '../../components/common/StatusIndicator';
+import { JobPhotos } from '../../features/jobs/JobPhotos';
 import { formatINR, formatDateTime, formatRegNumber } from '../../utils/formatters';
 import { Clock, CheckCircle2, XCircle, MapPin, Phone, Car } from 'lucide-react';
 
@@ -46,7 +47,7 @@ export function AssistanceHistoryPage() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
           <h1 className="text-2xl font-extrabold text-white">Assistance History</h1>
-          <p className="text-xs text-slate-400">Complete audit trail of your past roadside dispatch requests.</p>
+          <p className="text-xs text-slate-400">Your past requests.</p>
         </div>
 
         <Tabs tabs={tabOptions} activeTab={filter} onChange={setFilter} />
@@ -103,21 +104,22 @@ export function AssistanceHistoryPage() {
             </div>
 
             <div className="space-y-2 pt-2 border-t border-slate-800">
-              <h4 className="font-bold text-slate-100 uppercase tracking-wider text-[11px]">Specialist Assigned</h4>
+              <h4 className="font-bold text-slate-100 uppercase tracking-wider text-[11px]">Mechanic</h4>
               <div className="p-3 rounded-xl bg-road-950 border border-slate-800 flex items-center justify-between">
                 <div>
-                  <div className="font-bold text-slate-100">{selectedRequest.provider_name}</div>
+                  <div className="font-bold text-slate-100">{selectedRequest.provider_name || 'No mechanic assigned'}</div>
                   <div className="text-slate-400">{selectedRequest.provider_vehicle}</div>
                 </div>
                 <span className="font-bold text-emerald-400 text-sm">{formatINR(selectedRequest.amount)}</span>
               </div>
             </div>
 
-            {selectedRequest.has_review && (
+            {selectedRequest.status === 'COMPLETED' && <JobPhotos key={selectedRequest.id} job={selectedRequest} />}
+
+            {selectedRequest.rating && (
               <div className="p-3 rounded-xl bg-road-950 border border-slate-800 space-y-1 pt-2">
                 <h4 className="font-bold text-slate-100 uppercase tracking-wider text-[11px]">Your Review</h4>
                 <div className="text-amber-400 font-bold">{selectedRequest.rating} ★</div>
-                <p className="text-slate-300 italic">"{selectedRequest.review_comment}"</p>
               </div>
             )}
           </div>

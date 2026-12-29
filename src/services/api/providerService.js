@@ -1,23 +1,10 @@
 import apiClient from './client';
 
 export const providerService = {
-  async getProviders(params = {}) {
-    const response = await apiClient.get('/providers/', { params });
-    return response.data;
-  },
-
-  async getProvider(id) {
-    const response = await apiClient.get(`/providers/${id}/`);
-    return response.data;
-  },
-
-  async getAvailability() {
-    const response = await apiClient.get('/providers/availability/');
-    return response.data;
-  },
-
-  async updateAvailability(status, coords = {}) {
-    const response = await apiClient.patch('/providers/availability/', { status, ...coords });
-    return response.data;
-  }
+  getMe: () => apiClient.get('/providers/me/').then((r) => r.data),
+  updateMe: (data) => apiClient.patch('/providers/me/', data).then((r) => r.data),
+  getAvailability: () => apiClient.get('/providers/availability/').then((r) => r.data),
+  setAvailability: (status, coords = {}) =>
+    apiClient.patch('/providers/availability/', { status, ...coords }).then((r) => r.data),
+  sendLocation: (coords) => apiClient.post('/providers/location/', coords).then((r) => r.data)
 };

@@ -8,7 +8,7 @@ export function ProtectedRoute({ children, allowedRoles }) {
   const location = useLocation();
 
   if (isLoading) {
-    return <LoadingState message="Authenticating session with Roadmate API..." />;
+    return <LoadingState message="Signing you in..." />;
   }
 
   if (!isAuthenticated || !user) {

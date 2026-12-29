@@ -1,12 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { useNotification } from '../../context/NotificationContext';
-import { ApiModeToggle } from '../common/ApiModeToggle';
 import {
   Wrench,
   Shield,
-  Bell,
   LogOut,
   Car,
   User,
@@ -20,7 +17,6 @@ import {
 
 export function Navbar() {
   const { user, role, logout } = useAuth();
-  const { unreadCount, setIsDrawerOpen } = useNotification();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -47,12 +43,9 @@ export function Navbar() {
               ROADMATE
               <span className="text-safety-500 text-xs font-mono px-1.5 py-0.2 rounded bg-safety-500/10 border border-safety-500/30">PROTOTYPE</span>
             </span>
-            <span className="text-[10px] text-slate-400 -mt-1 font-medium hidden sm:inline">Everywhere Roadside Assistance</span>
+            <span className="text-[10px] text-slate-400 -mt-1 font-medium hidden sm:inline">Two-wheeler roadside assistance</span>
           </div>
         </Link>
-
-        {/* API Mode & Quick Role Switcher for Portfolio Reviewers */}
-        <ApiModeToggle />
 
         {/* Navigation & Controls */}
         <div className="flex items-center gap-2 sm:gap-3">
@@ -62,26 +55,12 @@ export function Navbar() {
               {role === 'COMMUTER' && (
                 <Link
                   to="/commuter/assist"
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-emergency-600 hover:bg-emergency-500 text-white shadow-glow-rose transition-all animate-pulse"
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-emergency-600 hover:bg-emergency-500 text-white shadow-glow-rose transition-all"
                 >
                   <PhoneCall className="w-3.5 h-3.5" />
-                  <span>SOS Assistance</span>
+                  <span>Get help</span>
                 </Link>
               )}
-
-              {/* Notification Bell */}
-              <button
-                onClick={() => setIsDrawerOpen(true)}
-                className="relative p-2 rounded-xl text-slate-300 hover:text-white hover:bg-road-900 border border-slate-800 transition-colors"
-                title="Notifications"
-              >
-                <Bell className="w-4 h-4" />
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-safety-500 text-road-950 rounded-full text-[10px] font-bold flex items-center justify-center animate-bounce">
-                    {unreadCount}
-                  </span>
-                )}
-              </button>
 
               {/* User Avatar & Dropdown */}
               <div className="relative">
@@ -146,7 +125,7 @@ export function Navbar() {
                         className="flex items-center gap-2.5 px-4 py-2 text-xs text-slate-300 hover:bg-road-800 hover:text-white transition-colors"
                       >
                         <Shield className="w-4 h-4 text-slate-400" />
-                        <span>Specialist Profile</span>
+                        <span>My profile</span>
                       </Link>
                     )}
 
@@ -228,40 +207,9 @@ export function Navbar() {
                 </>
               )}
               {role === 'PROVIDER' && (
-                <>
-                  <Link
-                    to="/provider/active"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block py-2 text-sm font-bold text-cyan-400"
-                  >
-                    Active Job Dispatch
-                  </Link>
-                  <Link
-                    to="/provider/earnings"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block py-2 text-sm text-slate-300"
-                  >
-                    Earnings & Ledger
-                  </Link>
-                </>
-              )}
-              {role === 'ADMIN' && (
-                <>
-                  <Link
-                    to="/admin/providers"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block py-2 text-sm text-slate-300"
-                  >
-                    Provider Approvals
-                  </Link>
-                  <Link
-                    to="/admin/requests"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block py-2 text-sm text-slate-300"
-                  >
-                    Fleet Requests Ledger
-                  </Link>
-                </>
+                <Link to="/provider/earnings" onClick={() => setIsMobileMenuOpen(false)} className="block py-2 text-sm text-slate-300">
+                  Earnings
+                </Link>
               )}
               <div className="pt-2 border-t border-slate-800">
                 <button

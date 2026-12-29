@@ -1,92 +1,62 @@
 import axios from 'axios';
-import { handleMockRequest } from './mockApiInterceptor';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-// Demo data is opt-in, so a broken backend shows as an error instead of fake success.
-export const DEMO_MODE = import.meta.env.VITE_ENABLE_MOCK_FALLBACK === 'true';
-const ENABLE_MOCK_FALLBACK = DEMO_MODE;
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json'
-  },
-  timeout: 10000
+  headers: { Accept: 'application/json' },
+  timeout: 20000
 });
 
-// Flag to track whether currently operating on Mock Fallback or Live DRF Backend
-let isUsingMock = false;
+apiClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem('roadmate_token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
 
-export function getApiMode() {
-  return isUsingMock ? 'DEMO_SIMULATION' : 'LIVE_DRF_BACKEND';
+function signOut() {
+  localStorage.removeItem('roadmate_token');
+  localStorage.removeItem('roadmate_refresh_token');
+  localStorage.removeItem('roadmate_user');
+  if (!['/', '/login', '/register'].includes(window.location.pathname)) {
+    window.location.href = '/login?expired=1';
+  }
 }
 
-export function setForceMock(enable) {
-  isUsingMock = enable;
-}
-
-// Request Interceptor: Inject JWT Bearer Token
-apiClient.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('roadmate_token');
-    if (token && !config.headers.Authorization) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-// Response Interceptor: Token refresh and Mock fallback
+// An expired access token is renewed once, then the request is repeated.
 apiClient.interceptors.response.use(
-  (response) => {
-    isUsingMock = false;
-    return response;
-  },
+  (response) => response,
   async (error) => {
-    const originalRequest = error.config;
-
-    // 1. If 401 and not already retried, attempt token refresh
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-      const refreshToken = localStorage.getItem('roadmate_refresh_token');
-
-      if (refreshToken) {
-        try {
-          const res = await axios.post(`${API_BASE_URL}/auth/refresh/`, { refresh: refreshToken });
-          const newAccess = res.data.access;
-          localStorage.setItem('roadmate_token', newAccess);
-          originalRequest.headers.Authorization = `Bearer ${newAccess}`;
-          return apiClient(originalRequest);
-        } catch (refreshErr) {
-          // Token expired or invalid
-          localStorage.removeItem('roadmate_token');
-          localStorage.removeItem('roadmate_refresh_token');
-          localStorage.removeItem('roadmate_user');
-          if (window.location.pathname !== '/login' && window.location.pathname !== '/') {
-            window.location.href = '/login?expired=1';
-          }
-          return Promise.reject(refreshErr);
-        }
-      }
+    const request = error.config;
+    if (error.response?.status !== 401 || request._retry || request.url.startsWith('/auth/login')) {
+      return Promise.reject(error);
     }
-
-    // 2. If Network Error / Backend unreachable and mock fallback is enabled, use mockApiInterceptor
-    const isNetworkError = !error.response || error.code === 'ERR_NETWORK' || error.message.includes('Network Error');
-    if (ENABLE_MOCK_FALLBACK && (isNetworkError || isUsingMock)) {
-      isUsingMock = true;
-      console.info('[Roadmate API Client] Using Mock Simulation for:', originalRequest.url);
-      try {
-        const mockResponse = await handleMockRequest(originalRequest);
-        return mockResponse;
-      } catch (mockError) {
-        return Promise.reject(mockError);
-      }
+    request._retry = true;
+    const refresh = localStorage.getItem('roadmate_refresh_token');
+    if (!refresh) {
+      signOut();
+      return Promise.reject(error);
     }
-
-    return Promise.reject(error);
+    try {
+      const res = await axios.post(`${API_BASE_URL}/auth/refresh/`, { refresh });
+      localStorage.setItem('roadmate_token', res.data.access);
+      if (res.data.refresh) localStorage.setItem('roadmate_refresh_token', res.data.refresh);
+      return apiClient(request);
+    } catch (refreshError) {
+      // Only sign out if the server rejected the token, not when the network dropped.
+      if (refreshError.response) signOut();
+      return Promise.reject(refreshError);
+    }
   }
 );
+
+/** The server's own explanation of what went wrong, as one line. */
+export function apiError(error) {
+  if (!error.response) return 'No connection to Roadmate. Check your internet and try again.';
+  const data = error.response.data;
+  if (!data || typeof data !== 'object') return 'Something went wrong. Please try again.';
+  return [].concat(...Object.values(data)).filter((v) => typeof v === 'string').join(' ')
+    || 'Something went wrong. Please try again.';
+}
 
 export default apiClient;

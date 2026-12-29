@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { useActiveJob } from '../../context/ActiveJobContext';
 import { vehicleService } from '../../services/api/vehicleService';
 import { assistanceService } from '../../services/api/assistanceService';
+import { StatusIndicator } from '../../components/common/StatusIndicator';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { VehicleCard } from '../../features/vehicles/VehicleCard';
@@ -11,6 +11,7 @@ import { VehicleFormModal } from '../../features/vehicles/VehicleFormModal';
 import { AssistanceCard } from '../../features/assistance/AssistanceCard';
 import { Skeleton } from '../../components/common/Skeleton';
 import { EmptyState } from '../../components/common/EmptyState';
+import { isOpen } from '../../utils/job';
 import {
   PhoneCall,
   Plus,
@@ -25,11 +26,11 @@ import {
 
 export function CommuterDashboard() {
   const { user } = useAuth();
-  const { activeRequest } = useActiveJob();
   const navigate = useNavigate();
 
   const [vehicles, setVehicles] = useState([]);
   const [recentRequests, setRecentRequests] = useState([]);
+  const [activeRequest, setActiveRequest] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
 
@@ -40,6 +41,7 @@ export function CommuterDashboard() {
         assistanceService.getRequests()
       ]);
       setVehicles(Array.isArray(vData) ? vData : []);
+      setActiveRequest((Array.isArray(rData) && rData.find(isOpen)) || null);
       setRecentRequests(Array.isArray(rData) ? rData.slice(0, 3) : []);
     } catch (e) {
       console.warn('Dashboard data fetch fallback', e);
@@ -67,16 +69,12 @@ export function CommuterDashboard() {
       {/* Header Greeting & Location */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-white">Hello, {user?.full_name?.split(' ')[0] || 'Commuter'} 👋</h1>
-          <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
-            <MapPin className="w-3.5 h-3.5 text-safety-400" />
-            <span>Current Region: <b>{user?.city || 'Visakhapatnam'}</b> • Highway Corridor NH-16 Active</span>
-          </p>
+          <h1 className="text-2xl font-extrabold text-white">Hello, {user?.full_name?.split(' ')[0] || 'there'} 👋</h1>
         </div>
       </div>
 
       {/* Active Ongoing Job Banner (if exists) */}
-      {activeRequest && activeRequest.status !== 'COMPLETED' && (
+      {activeRequest && (
         <Card variant="amber" className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in slide-in-from-top-4">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-xl bg-road-950 text-safety-400 border border-slate-800">
@@ -87,17 +85,15 @@ export function CommuterDashboard() {
                 <span className="text-xs font-mono font-bold text-slate-300 bg-road-950 px-2 py-0.5 rounded border border-slate-800">
                   {activeRequest.request_number}
                 </span>
-                <span className="text-xs font-bold text-safety-400 uppercase tracking-wider">
-                  Active Dispatch En Route ({activeRequest.status})
-                </span>
+                <StatusIndicator status={activeRequest.status} />
               </div>
-              <p className="text-xs text-slate-300 mt-1">Specialist <b>{activeRequest.provider_name}</b> is travelling to your location.</p>
+              <p className="text-xs text-slate-300 mt-1">{activeRequest.service_name}</p>
             </div>
           </div>
 
           <Link to="/commuter/active" className="w-full sm:w-auto">
             <Button variant="safety" size="md" className="w-full sm:w-auto" rightIcon={<ArrowRight className="w-4 h-4" />}>
-              Open Live GPS Tracker
+              Track request
             </Button>
           </Link>
         </Card>
@@ -106,14 +102,11 @@ export function CommuterDashboard() {
       {/* Primary Emergency CTA Box */}
       <Card variant="amber" className="p-8 sm:p-10 relative overflow-hidden bg-gradient-to-r from-amber-500/15 via-safety-500/10 to-road-900 shadow-2xl">
         <div className="max-w-xl space-y-4">
-          <span className="px-3 py-1 rounded-full bg-safety-500 text-road-950 text-xs font-extrabold uppercase tracking-wider inline-block">
-            Immediate Response
-          </span>
           <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
             Need roadside help?
           </h2>
           <p className="text-sm text-slate-300 leading-relaxed">
-            Stranded with a flat tyre, dead battery, engine breakdown, or need flatbed towing? Request certified assistance now.
+            Puncture, dead battery or won't start? A nearby mechanic comes to you at a fixed price.
           </p>
 
           <div className="pt-2">
@@ -158,7 +151,7 @@ export function CommuterDashboard() {
           <EmptyState
             icon={<Car className="w-8 h-8" />}
             title="No vehicles added yet"
-            description="Add your car or motorcycle so we can dispatch the exact tools and parts faster during emergencies."
+            description="Add your car or motorcycle so the mechanic knows what to bring."
             actionLabel="Register Vehicle"
             onAction={() => setIsVehicleModalOpen(true)}
           />

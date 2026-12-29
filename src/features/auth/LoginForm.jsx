@@ -1,6 +1,5 @@
-import { DEMO_MODE } from '../../services/api/client';
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
@@ -9,12 +8,12 @@ import { parseApiErrors } from '../../utils/validators';
 import { Mail, Lock, LogIn, ArrowRight } from 'lucide-react';
 
 export function LoginForm() {
-  const { login, switchDemoRole } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    email: DEMO_MODE ? 'charan@example.com' : '',
-    password: DEMO_MODE ? 'password123' : ''
+    email: '',
+    password: ''
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -34,13 +33,6 @@ export function LoginForm() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleDemoQuickLogin = (role) => {
-    switchDemoRole(role);
-    if (role === 'ADMIN') navigate('/admin');
-    else if (role === 'PROVIDER') navigate('/provider');
-    else navigate('/commuter');
   };
 
   return (
@@ -82,34 +74,6 @@ export function LoginForm() {
         </Button>
       </form>
 
-      {DEMO_MODE && (
-      <div className="pt-4 border-t border-slate-800">
-        <p className="text-xs text-slate-400 text-center mb-3 font-medium">Quick Demo Sign-In (1-Click):</p>
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={() => handleDemoQuickLogin('COMMUTER')}
-            className="p-2 rounded-xl bg-road-900 hover:bg-road-800 border border-slate-800 text-xs font-semibold text-safety-400 text-center transition-colors"
-          >
-            Commuter
-          </button>
-          <button
-            type="button"
-            onClick={() => handleDemoQuickLogin('PROVIDER')}
-            className="p-2 rounded-xl bg-road-900 hover:bg-road-800 border border-slate-800 text-xs font-semibold text-cyan-400 text-center transition-colors"
-          >
-            Provider
-          </button>
-          <button
-            type="button"
-            onClick={() => handleDemoQuickLogin('ADMIN')}
-            className="p-2 rounded-xl bg-road-900 hover:bg-road-800 border border-slate-800 text-xs font-semibold text-rose-400 text-center transition-colors"
-          >
-            Admin
-          </button>
-        </div>
-      </div>
-      )}
     </div>
   );
 }

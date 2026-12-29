@@ -13,12 +13,12 @@ const FEEDBACK_TAGS = [
   'Good Communication',
   'Accurate Diagnostics',
   'Clean Tools',
-  'Fair Callout Rate'
+  'Fair Price'
 ];
 
 export function ReviewModal({ isOpen, onClose, onSubmit, requestNumber, providerName, isLoading }) {
-  const [rating, setRating] = useState(5);
-  const [selectedTags, setSelectedTags] = useState(['Fast Arrival', 'Professional']);
+  const [rating, setRating] = useState(0);
+  const [selectedTags, setSelectedTags] = useState([]);
   const [comment, setComment] = useState('');
 
   const toggleTag = (tag) => {
@@ -42,7 +42,7 @@ export function ReviewModal({ isOpen, onClose, onSubmit, requestNumber, provider
     <Modal isOpen={isOpen} onClose={onClose} title="Rate Your Roadside Assistance">
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="text-center space-y-2">
-          <h4 className="text-base font-bold text-slate-100">How was your service with {providerName || 'your specialist'}?</h4>
+          <h4 className="text-base font-bold text-slate-100">How was your service with {providerName || 'your mechanic'}?</h4>
           <p className="text-xs text-slate-400">Request {requestNumber}</p>
           <div className="flex justify-center py-2">
             <Rating value={rating} onChange={setRating} size="lg" />
@@ -77,7 +77,7 @@ export function ReviewModal({ isOpen, onClose, onSubmit, requestNumber, provider
         <Textarea
           label="Leave a review comment"
           rows={3}
-          placeholder="e.g. Arrived on the highway in 15 minutes, polite and fixed my battery immediately..."
+          placeholder="What went well or badly?"
           value={comment}
           onChange={(e) => setComment(e.target.value)}
         />
@@ -86,7 +86,7 @@ export function ReviewModal({ isOpen, onClose, onSubmit, requestNumber, provider
           <Button variant="secondary" onClick={onClose} disabled={isLoading}>
             Skip for Now
           </Button>
-          <Button type="submit" variant="primary" isLoading={isLoading}>
+          <Button type="submit" variant="primary" disabled={!rating} isLoading={isLoading}>
             Submit Review
           </Button>
         </div>

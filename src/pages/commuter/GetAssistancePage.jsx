@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { vehicleService } from '../../services/api/vehicleService';
 import { assistanceService } from '../../services/api/assistanceService';
-import { useActiveJob } from '../../context/ActiveJobContext';
+import { apiError } from '../../services/api/client';
 import { useNotification } from '../../context/NotificationContext';
 import { Step1Vehicle } from '../../features/assistance/Step1Vehicle';
 import { Step2Problem } from '../../features/assistance/Step2Problem';
@@ -13,7 +13,6 @@ import { LoadingState } from '../../components/common/LoadingState';
 
 export function GetAssistancePage() {
   const navigate = useNavigate();
-  const { startNewRequest } = useActiveJob();
   const { showToast } = useNotification();
 
   const [step, setStep] = useState(1);
@@ -57,37 +56,31 @@ export function GetAssistancePage() {
       setSelectedVehicle(created);
       setIsVehicleModalOpen(false);
     } catch (e) {
-      console.error(e);
+      showToast(apiError(e), 'error');
     }
   };
 
   const handleConfirmRequest = async () => {
     setIsSubmitting(true);
     try {
-      const payload = {
+      await assistanceService.createRequest({
         vehicle: selectedVehicle?.id,
-        vehicle_make: selectedVehicle?.make,
-        vehicle_model: selectedVehicle?.model,
-        registration_number: selectedVehicle?.registration_number,
         service: selectedProblem?.id,
         description: description || `Roadside assistance for ${selectedProblem?.title}`,
         latitude: location.latitude,
         longitude: location.longitude,
         address: location.address || 'Pinned location'
-      };
-
-      const res = await assistanceService.createRequest(payload);
-      startNewRequest(res);
-      showToast(res.status === 'SEARCHING' ? 'Request sent. Looking for a mechanic within 8 km.' : 'Mechanic assigned.', 'success');
+      });
+      showToast('Request sent.', 'success');
       navigate('/commuter/active');
     } catch (e) {
-      showToast('Request creation error. Please try again.', 'error');
+      showToast(apiError(e), 'error');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (isLoading) return <LoadingState message="Initializing breakdown telemetry..." />;
+  if (isLoading) return <LoadingState message="Loading..." />;
 
   return (
     <div className="max-w-4xl mx-auto py-4">

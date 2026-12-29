@@ -1,7 +1,5 @@
-import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
+import React, { createContext, useState, useEffect } from 'react';
 import { authService } from '../services/api/authService';
-import { DEMO_MODE } from '../services/api/client';
-import { INITIAL_MOCK_USERS } from '../constants/mockData';
 
 export const AuthContext = createContext(null);
 
@@ -31,8 +29,8 @@ export function AuthProvider({ children }) {
             localStorage.setItem('roadmate_user', JSON.stringify(me));
           }
         } catch (err) {
-          console.warn('Session verification failed, keeping cached or resetting', err);
-          if (!DEMO_MODE) {
+          // Keep the cached session if the network is down; drop it if the server refused it.
+          if (err.response) {
             localStorage.removeItem('roadmate_token');
             localStorage.removeItem('roadmate_refresh_token');
             localStorage.removeItem('roadmate_user');
@@ -40,49 +38,30 @@ export function AuthProvider({ children }) {
             setUser(null);
           }
         }
-      } else if (DEMO_MODE) {
-        // Default seed to Commuter for frictionless portfolio demo exploration
-        const defaultUser = INITIAL_MOCK_USERS[0];
-        setUser(defaultUser);
-        setToken('mock_jwt_access_token_1');
-        localStorage.setItem('roadmate_user', JSON.stringify(defaultUser));
-        localStorage.setItem('roadmate_token', 'mock_jwt_access_token_1');
       }
       setIsLoading(false);
     }
     initAuth();
   }, []);
 
-  const login = async (credentials) => {
-    setIsLoading(true);
-    try {
-      const data = await authService.login(credentials);
-      setToken(data.access);
-      setRefreshToken(data.refresh);
-      setUser(data.user);
-      localStorage.setItem('roadmate_token', data.access);
-      if (data.refresh) localStorage.setItem('roadmate_refresh_token', data.refresh);
-      localStorage.setItem('roadmate_user', JSON.stringify(data.user));
-      return data.user;
-    } finally {
-      setIsLoading(false);
-    }
+  const startSession = (data) => {
+    setToken(data.access);
+    setRefreshToken(data.refresh);
+    setUser(data.user);
+    localStorage.setItem('roadmate_token', data.access);
+    if (data.refresh) localStorage.setItem('roadmate_refresh_token', data.refresh);
+    localStorage.setItem('roadmate_user', JSON.stringify(data.user));
+    return data.user;
   };
 
-  const register = async (formData) => {
-    setIsLoading(true);
-    try {
-      const data = await authService.register(formData);
-      setToken(data.access);
-      setRefreshToken(data.refresh);
-      setUser(data.user);
-      localStorage.setItem('roadmate_token', data.access);
-      if (data.refresh) localStorage.setItem('roadmate_refresh_token', data.refresh);
-      localStorage.setItem('roadmate_user', JSON.stringify(data.user));
-      return data.user;
-    } finally {
-      setIsLoading(false);
-    }
+  // The forms show their own spinner; the app-wide loading flag would unmount them and lose errors.
+  const login = async (credentials) => startSession(await authService.login(credentials));
+  const register = async (formData) => startSession(await authService.register(formData));
+
+  const updateProfile = async (changes) => {
+    const me = await authService.updateMe(changes);
+    setUser(me);
+    localStorage.setItem('roadmate_user', JSON.stringify(me));
   };
 
   const logout = async () => {
@@ -97,20 +76,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('roadmate_token');
     localStorage.removeItem('roadmate_refresh_token');
     localStorage.removeItem('roadmate_user');
-    localStorage.removeItem('roadmate_active_request');
   };
-
-  // Demo Switcher: Instantly switch between Commuter, Provider, and Admin roles
-  const switchDemoRole = useCallback((roleName) => {
-    if (!DEMO_MODE) return null;
-    const targetUser = INITIAL_MOCK_USERS.find(u => u.role === roleName) || INITIAL_MOCK_USERS[0];
-    setUser(targetUser);
-    const mockToken = `mock_jwt_access_token_${targetUser.id}_${Date.now()}`;
-    setToken(mockToken);
-    localStorage.setItem('roadmate_user', JSON.stringify(targetUser));
-    localStorage.setItem('roadmate_token', mockToken);
-    return targetUser;
-  }, []);
 
   const value = {
     user,
@@ -122,7 +88,7 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout,
-    switchDemoRole
+    updateProfile
   };
 
   return (

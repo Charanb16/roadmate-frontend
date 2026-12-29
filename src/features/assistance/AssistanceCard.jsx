@@ -48,9 +48,9 @@ export function AssistanceCard({ request, onClick }) {
       <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
         <span className="flex items-center gap-1.5">
           <User className="w-3.5 h-3.5 text-slate-500" />
-          <span>Specialist: <b className="text-slate-300">{request.provider_name || 'Rajesh Kumar'}</b></span>
+          <span>Mechanic: <b className="text-slate-300">{request.provider_name || 'Not assigned'}</b></span>
         </span>
-        {request.has_review && (
+        {request.rating && (
           <span className="flex items-center gap-1 text-amber-400 font-bold text-xs">
             <Star className="w-3 h-3 fill-amber-400" /> {request.rating} ★
           </span>

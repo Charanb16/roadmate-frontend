@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { Input } from '../../components/common/Input';
 import { Select } from '../../components/common/Select';
@@ -11,13 +11,14 @@ import { Mail, Lock, User, Phone, ArrowRight } from 'lucide-react';
 export function RegisterForm() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
 
   const [formData, setFormData] = useState({
     full_name: '',
     email: '',
     phone: '',
     password: '',
-    role: 'COMMUTER'
+    role: params.get('role') === 'PROVIDER' ? 'PROVIDER' : 'COMMUTER'
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -34,7 +35,7 @@ export function RegisterForm() {
     setIsLoading(true);
     try {
       const user = await register(formData);
-      if (user.role === 'PROVIDER') navigate('/provider/onboarding');
+      if (user.role === 'PROVIDER') navigate('/provider/profile');
       else navigate('/commuter');
     } catch (err) {
       setErrors(parseApiErrors(err));
@@ -70,7 +71,7 @@ export function RegisterForm() {
         />
 
         <Input
-          label="Mobile Phone (for SMS / Callout)"
+          label="Mobile number"
           type="tel"
           required
           placeholder="9876543210"
@@ -84,8 +85,8 @@ export function RegisterForm() {
           label="I am registering as"
           required
           options={[
-            { id: 'COMMUTER', name: 'Commuter / Motorist (Need Roadside Assistance)' },
-            { id: 'PROVIDER', name: 'Roadside Specialist / Mechanic / Tow Operator' }
+            { id: 'COMMUTER', name: 'Customer (I need roadside help)' },
+            { id: 'PROVIDER', name: 'Mechanic (I repair two-wheelers)' }
           ]}
           value={formData.role}
           onChange={(e) => setFormData({ ...formData, role: e.target.value })}

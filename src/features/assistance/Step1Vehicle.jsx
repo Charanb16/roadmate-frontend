@@ -9,7 +9,7 @@ export function Step1Vehicle({ vehicles, selectedVehicle, onSelectVehicle, onAdd
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-extrabold text-slate-100 mb-1">Step 1: Which vehicle needs help?</h2>
-        <p className="text-xs text-slate-400">Select the vehicle stranded on the road or enter temporary vehicle details.</p>
+        <p className="text-xs text-slate-400">Choose one, or add it now.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -31,7 +31,7 @@ export function Step1Vehicle({ vehicles, selectedVehicle, onSelectVehicle, onAdd
             <Plus className="w-5 h-5" />
           </div>
           <span className="text-xs font-bold text-slate-200">Add Another Vehicle</span>
-          <span className="text-[11px] text-slate-400">Motorcycle, EV, Car or Truck</span>
+          <span className="text-[11px] text-slate-400">Scooter or motorcycle</span>
         </Card>
       </div>
 

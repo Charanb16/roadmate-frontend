@@ -12,7 +12,7 @@ export function VehicleFormModal({ isOpen, onClose, onSave, vehicle = null, isLo
     model: '',
     year: 2023,
     registration_number: '',
-    vehicle_type: 'hatchback',
+    vehicle_type: 'motorcycle',
     fuel_type: 'PETROL',
     color: '',
     is_primary: false
@@ -26,7 +26,7 @@ export function VehicleFormModal({ isOpen, onClose, onSave, vehicle = null, isLo
         model: vehicle.model || '',
         year: vehicle.year || 2023,
         registration_number: vehicle.registration_number || '',
-        vehicle_type: vehicle.vehicle_type || 'hatchback',
+        vehicle_type: vehicle.vehicle_type || 'motorcycle',
         fuel_type: vehicle.fuel_type || 'PETROL',
         color: vehicle.color || '',
         is_primary: !!vehicle.is_primary
@@ -37,7 +37,7 @@ export function VehicleFormModal({ isOpen, onClose, onSave, vehicle = null, isLo
         model: '',
         year: new Date().getFullYear(),
         registration_number: '',
-        vehicle_type: 'hatchback',
+        vehicle_type: 'motorcycle',
         fuel_type: 'PETROL',
         color: '',
         is_primary: false
@@ -50,8 +50,8 @@ export function VehicleFormModal({ isOpen, onClose, onSave, vehicle = null, isLo
     e.preventDefault();
     const newErrors = {};
 
-    if (!formData.make.trim()) newErrors.make = 'Make is required (e.g. Hyundai).';
-    if (!formData.model.trim()) newErrors.model = 'Model is required (e.g. i20).';
+    if (!formData.make.trim()) newErrors.make = 'Make is required (e.g. Honda).';
+    if (!formData.model.trim()) newErrors.model = 'Model is required (e.g. Activa).';
     if (!isValidRegNumber(formData.registration_number)) {
       newErrors.registration_number = 'Enter a valid registration number (e.g. AP 31 CD 8421).';
     }
@@ -71,7 +71,7 @@ export function VehicleFormModal({ isOpen, onClose, onSave, vehicle = null, isLo
           <Input
             label="Make"
             required
-            placeholder="e.g. Tata, Hyundai"
+            placeholder="e.g. Honda, TVS"
             value={formData.make}
             onChange={(e) => setFormData({ ...formData, make: e.target.value })}
             error={errors.make}
@@ -79,7 +79,7 @@ export function VehicleFormModal({ isOpen, onClose, onSave, vehicle = null, isLo
           <Input
             label="Model"
             required
-            placeholder="e.g. Nexon, i20"
+            placeholder="e.g. Activa, Jupiter"
             value={formData.model}
             onChange={(e) => setFormData({ ...formData, model: e.target.value })}
             error={errors.model}

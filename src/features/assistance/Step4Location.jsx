@@ -35,7 +35,7 @@ export function Step4Location({ location, onLocationChange, onNext, onBack, isSu
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-extrabold text-slate-100 mb-1">Step 4: Where is your vehicle stranded?</h2>
-        <p className="text-xs text-slate-400">Roadmate connects you with specialists on city streets, expressways, and remote highways.</p>
+        <p className="text-xs text-slate-400">Use your location, or tap the map to place the pin.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -51,7 +51,7 @@ export function Step4Location({ location, onLocationChange, onNext, onBack, isSu
           <div className="space-y-3">
             <h4 className="text-sm font-bold text-slate-100 flex items-center gap-2">
               <MapPin className="w-4 h-4 text-safety-400" />
-              <span>Location Telemetry</span>
+              <span>Your location</span>
             </h4>
 
             <Button variant="secondary" size="sm" onClick={useMyLocation} leftIcon={<Locate className="w-4 h-4" />}>
@@ -60,14 +60,14 @@ export function Step4Location({ location, onLocationChange, onNext, onBack, isSu
             {geoError && <p className="text-xs text-amber-400">{geoError}</p>}
 
             <Input
-              label="Highway Landmark / Street Address"
-              placeholder="e.g. NH-16 Anandapuram Toll KM 42"
+              label="Landmark or address"
+              placeholder="e.g. opposite the metro station"
               value={landmark}
               onChange={(e) => {
                 setLandmark(e.target.value);
                 onLocationChange({ ...location, address: e.target.value });
               }}
-              helperText="Add nearest milestone, toll plaza, bridge, or fuel station."
+              helperText="Helps the mechanic find you."
             />
 
             <div className="p-3 bg-road-950 rounded-xl border border-slate-800 space-y-1 font-mono text-[11px] text-slate-400">

@@ -21,6 +21,11 @@ export const authService = {
     return response.data;
   },
 
+  async updateMe(data) {
+    const response = await apiClient.patch('/auth/me/', data);
+    return response.data;
+  },
+
   async logout() {
     try {
       await apiClient.post('/auth/logout/');

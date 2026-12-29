@@ -9,7 +9,7 @@ export function Step3Describe({ problemData, description, onDescriptionChange, o
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-extrabold text-slate-100 mb-1">Step 3: Tell us what happened</h2>
-        <p className="text-xs text-slate-400">Provide any specific symptoms or sounds to help the responding specialist pack the right tools.</p>
+        <p className="text-xs text-slate-400">Provide any specific symptoms or sounds to help the mechanic pack the right tools.</p>
       </div>
 
       {problemData?.safetyTips && (

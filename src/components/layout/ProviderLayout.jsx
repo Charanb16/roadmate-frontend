@@ -6,24 +6,17 @@ import { ToastContainer } from '../common/Toast';
 import { useAuth } from '../../hooks/useAuth';
 import {
   LayoutDashboard,
-  Radio,
-  Clock,
   DollarSign,
-  UserCheck,
-  FileCheck2,
-  ShieldAlert
+  UserCheck
 } from 'lucide-react';
 
 export function ProviderLayout() {
   const { user } = useAuth();
 
   const sidebarLinks = [
-    { to: '/provider', label: 'Operations Center', icon: <LayoutDashboard className="w-4 h-4" />, end: true },
-    { to: '/provider/active', label: 'Active Job Dispatch', icon: <Radio className="w-4 h-4 text-cyan-400" /> },
-    { to: '/provider/requests', label: 'Nearby Requests', icon: <Clock className="w-4 h-4" /> },
-    { to: '/provider/earnings', label: 'Earnings & Ledger', icon: <DollarSign className="w-4 h-4 text-emerald-400" /> },
-    { to: '/provider/profile', label: 'Specialist Profile', icon: <UserCheck className="w-4 h-4" /> },
-    { to: '/provider/onboarding', label: 'Verification & ITI', icon: <FileCheck2 className="w-4 h-4" /> }
+    { to: '/provider', label: 'Jobs', icon: <LayoutDashboard className="w-4 h-4" />, end: true },
+    { to: '/provider/earnings', label: 'Earnings', icon: <DollarSign className="w-4 h-4" /> },
+    { to: '/provider/profile', label: 'Profile', icon: <UserCheck className="w-4 h-4" /> }
   ];
 
   return (
@@ -44,10 +37,8 @@ export function ProviderLayout() {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-bold text-slate-100 truncate">{user?.full_name || 'Provider'}</h4>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-semibold">
-                    <ShieldAlert className="w-3 h-3" /> ITI Specialist
-                  </span>
+                  <h4 className="text-sm font-bold text-slate-100 truncate">{user?.full_name || 'Mechanic'}</h4>
+                  <span className="text-[11px] text-slate-400">Mechanic</span>
                 </div>
               </div>
 
@@ -72,6 +63,21 @@ export function ProviderLayout() {
               </nav>
             </div>
           </aside>
+
+          <nav className="lg:hidden flex gap-2">
+            {sidebarLinks.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.end}
+                className={({ isActive }) =>
+                  `flex-1 text-center py-2 rounded-xl text-xs font-semibold ${isActive ? 'bg-safety-500 text-road-950' : 'bg-road-900 text-slate-300'}`
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
 
           {/* Main Provider Content */}
           <div className="lg:col-span-3">

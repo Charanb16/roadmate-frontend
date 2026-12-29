@@ -26,7 +26,7 @@ export function Avatar({ src, name, size = 'md', isVerified = false, className =
         )}
       </div>
       {isVerified && (
-        <span className="absolute -bottom-1 -right-1 bg-emerald-500 text-road-950 p-0.5 rounded-full ring-2 ring-road-900" title="Verified Specialist">
+        <span className="absolute -bottom-1 -right-1 bg-emerald-500 text-road-950 p-0.5 rounded-full ring-2 ring-road-900" title="Verified mechanic">
           <ShieldCheck className="w-3.5 h-3.5" />
         </span>
       )}

@@ -4,7 +4,7 @@ export function StatusIndicator({ status, label, showPulse = true, size = 'md' }
   const statusMap = {
     REQUESTED: { color: 'bg-slate-400', text: 'Requested', pulseColor: 'bg-slate-400/50' },
     SEARCHING: { color: 'bg-amber-400', text: 'Searching', pulseColor: 'bg-amber-400/50' },
-    PROVIDER_FOUND: { color: 'bg-amber-500', text: 'Specialist Found', pulseColor: 'bg-amber-500/50' },
+    OFFERED: { color: 'bg-amber-500', text: 'Asking mechanic', pulseColor: 'bg-amber-500/50' },
     ACCEPTED: { color: 'bg-cyan-400', text: 'Accepted', pulseColor: 'bg-cyan-400/50' },
     TRAVELLING: { color: 'bg-cyan-500', text: 'En Route', pulseColor: 'bg-cyan-500/50' },
     ARRIVED: { color: 'bg-emerald-400', text: 'Arrived', pulseColor: 'bg-emerald-400/50' },

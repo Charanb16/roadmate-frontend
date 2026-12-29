@@ -22,18 +22,11 @@ import { CommuterProfilePage } from '../pages/commuter/CommuterProfilePage';
 
 // Provider Pages
 import { ProviderDashboard } from '../pages/provider/ProviderDashboard';
-import { ProviderActiveJobPage } from '../pages/provider/ProviderActiveJobPage';
-import { ProviderOnboardingPage } from '../pages/provider/ProviderOnboardingPage';
 import { ProviderEarningsPage } from '../pages/provider/ProviderEarningsPage';
-import { ProviderRequestsPage } from '../pages/provider/ProviderRequestsPage';
 import { ProviderProfilePage } from '../pages/provider/ProviderProfilePage';
 
 // Admin Pages
 import { AdminDashboard } from '../pages/admin/AdminDashboard';
-import { AdminProvidersPage } from '../pages/admin/AdminProvidersPage';
-import { AdminRequestsPage } from '../pages/admin/AdminRequestsPage';
-import { AdminAnalyticsPage } from '../pages/admin/AdminAnalyticsPage';
-import { AdminSettingsPage } from '../pages/admin/AdminSettingsPage';
 
 export function AppRoutes() {
   return (
@@ -47,7 +40,7 @@ export function AppRoutes() {
       <Route
         path="/commuter"
         element={
-          <ProtectedRoute allowedRoles={['COMMUTER', 'ADMIN']}>
+          <ProtectedRoute allowedRoles={['COMMUTER']}>
             <CommuterLayout />
           </ProtectedRoute>
         }
@@ -64,16 +57,15 @@ export function AppRoutes() {
       <Route
         path="/provider"
         element={
-          <ProtectedRoute allowedRoles={['PROVIDER', 'ADMIN']}>
+          <ProtectedRoute allowedRoles={['PROVIDER']}>
             <ProviderLayout />
           </ProtectedRoute>
         }
       >
         <Route index element={<ProviderDashboard />} />
-        <Route path="active" element={<ProviderActiveJobPage />} />
-        <Route path="onboarding" element={<ProviderOnboardingPage />} />
+        <Route path="active" element={<Navigate to="/provider" replace />} />
+        <Route path="onboarding" element={<Navigate to="/provider/profile" replace />} />
         <Route path="earnings" element={<ProviderEarningsPage />} />
-        <Route path="requests" element={<ProviderRequestsPage />} />
         <Route path="profile" element={<ProviderProfilePage />} />
       </Route>
 
@@ -87,10 +79,7 @@ export function AppRoutes() {
         }
       >
         <Route index element={<AdminDashboard />} />
-        <Route path="providers" element={<AdminProvidersPage />} />
-        <Route path="requests" element={<AdminRequestsPage />} />
-        <Route path="analytics" element={<AdminAnalyticsPage />} />
-        <Route path="settings" element={<AdminSettingsPage />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>
 
       {/* Fallback */}
